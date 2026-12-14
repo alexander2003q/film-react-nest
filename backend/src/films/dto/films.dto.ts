@@ -1,29 +1,29 @@
 import { ListResponseDto } from '../../common/dto/list-response.dto';
 
 export class FilmDto {
-  id: string;
-  rating: number;
-  director: string;
-  tags: string[];
-  title: string;
-  about: string;
-  description: string;
-  image: string;
-  cover: string;
+  declare id: string;
+  declare rating: number;
+  declare director: string;
+  declare tags: string[];
+  declare title: string;
+  declare about: string;
+  declare description: string;
+  declare image: string;
+  declare cover: string;
 }
 
 export class ScheduleDto {
-  id: string;
-  daytime: string;
-  hall: number;
-  rows: number;
-  seats: number;
-  price: number;
-  taken: string[];
+  declare id: string;
+  declare daytime: string;
+  declare hall: number;
+  declare rows: number;
+  declare seats: number;
+  declare price: number;
+  declare taken: string[];
 }
 
 export class FilmWithScheduleDto extends FilmDto {
-  schedule: ScheduleDto[];
+  declare schedule: ScheduleDto[];
 }
 
 export class FilmsResponseDto extends ListResponseDto<FilmDto> {}
