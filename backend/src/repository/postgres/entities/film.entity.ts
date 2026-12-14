@@ -5,34 +5,34 @@ import { Schedule } from './schedule.entity';
 @Entity('films')
 export class Film {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  declare id: string;
 
   @Column('double precision')
-  rating: number;
+  declare rating: number;
 
   @Column()
-  director: string;
+  declare director: string;
 
   @Column('text', { transformer: commaSeparatedListTransformer })
-  tags: string[];
+  declare tags: string[];
 
   @Column()
-  image: string;
+  declare image: string;
 
   @Column()
-  cover: string;
+  declare cover: string;
 
   @Column()
-  title: string;
+  declare title: string;
 
   @Column()
-  about: string;
+  declare about: string;
 
   @Column()
-  description: string;
+  declare description: string;
 
   @OneToMany(() => Schedule, (schedule) => schedule.film, {
     cascade: true,
   })
-  schedule: Schedule[];
+  declare schedule: Schedule[];
 }

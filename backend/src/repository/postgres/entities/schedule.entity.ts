@@ -11,29 +11,29 @@ import { Film } from './film.entity';
 @Entity('schedules')
 export class Schedule {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  declare id: string;
 
   @Column()
-  daytime: string;
+  declare daytime: string;
 
   @Column('integer')
-  hall: number;
+  declare hall: number;
 
   @Column('integer')
-  rows: number;
+  declare rows: number;
 
   @Column('integer')
-  seats: number;
+  declare seats: number;
 
   @Column('double precision')
-  price: number;
+  declare price: number;
 
   @Column('text', { transformer: commaSeparatedListTransformer })
-  taken: string[];
+  declare taken: string[];
 
   @ManyToOne(() => Film, (film) => film.schedule, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'filmId' })
-  film: Film;
+  declare film: Film;
 }

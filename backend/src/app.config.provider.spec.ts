@@ -1,5 +1,9 @@
 import { ConfigService } from '@nestjs/config';
-import { createAppConfig, parseDatabaseDriver } from './app.config.provider';
+import {
+  createAppConfig,
+  parseDatabaseDriver,
+  parseLoggerType,
+} from './app.config.provider';
 
 describe('app configuration', () => {
   it('uses MongoDB defaults', () => {
@@ -7,6 +11,7 @@ describe('app configuration', () => {
 
     expect(config.database.driver).toBe('mongodb');
     expect(config.database.url).toBe('mongodb://localhost:27017/prac');
+    expect(config.logger).toBe('dev');
   });
 
   it('reads PostgreSQL connection settings', () => {
@@ -34,6 +39,15 @@ describe('app configuration', () => {
   it('rejects unsupported database drivers', () => {
     expect(() => parseDatabaseDriver('mysql')).toThrow(
       'DATABASE_DRIVER must be either "mongodb" or "postgres"',
+    );
+  });
+
+  it('reads and validates the logger type', () => {
+    const config = createAppConfig(new ConfigService({ LOGGER: 'json' }));
+
+    expect(config.logger).toBe('json');
+    expect(() => parseLoggerType('xml')).toThrow(
+      'LOGGER must be either "dev", "json" or "tskv"',
     );
   });
 });

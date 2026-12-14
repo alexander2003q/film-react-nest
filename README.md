@@ -1,63 +1,55 @@
 # FILM!
 
-Приложение для просмотра киноафиши и бронирования билетов. Frontend написан на React, backend — на NestJS. Хранилище выбирается переменной `DATABASE_DRIVER`: поддерживаются MongoDB и PostgreSQL.
+Сервис киноафиши и бронирования билетов. Frontend написан на React и Vite, backend — на NestJS, основная база данных — PostgreSQL.
 
-## Требования
+## Готовое приложение
 
-- Node.js 20+
-- npm
-- MongoDB, PostgreSQL или Docker
+**[Открыть FILM!](http://81.26.180.148)**
 
-## MongoDB
+API доступен по адресу `http://81.26.180.148/api/afisha`.
 
-Для локальной MongoDB по умолчанию используется адрес `mongodb://localhost:27017/prac`.
+## Архитектура и деплой
 
-Базу можно запустить в Docker:
+Приложение запускается через Docker Compose и состоит из трёх сервисов:
 
-```bash
-docker run --name film-react-nest-mongo -p 27017:27017 -d mongo:latest
-```
+- `frontend` — production-сборка React, которую раздаёт Nginx;
+- `backend` — production-сборка NestJS;
+- `database` — PostgreSQL 16 с автоматической загрузкой тестовых данных.
 
-При повторном запуске достаточно:
+У frontend и backend используются multi-stage Dockerfile. В финальный образ frontend попадает только собранная статика, а в финальный образ backend — только `dist`, статические файлы и production-зависимости. Для всех сервисов настроены healthcheck, внутренняя сеть и политика перезапуска.
 
-```bash
-docker start film-react-nest-mongo
-```
-
-Загрузите стартовые фильмы в коллекцию `prac.films`:
+Для запуска скопируйте пример переменных окружения и замените пароль базы данных:
 
 ```bash
-docker cp backend/test/mongodb_initial_stub.json film-react-nest-mongo:/tmp/films.json
-docker exec film-react-nest-mongo mongoimport --db prac --collection films --file /tmp/films.json --jsonArray --drop
+cp .env.example .env
+docker compose up -d --build
 ```
 
-Вместо Docker файл `backend/test/mongodb_initial_stub.json` можно импортировать в MongoDB Compass как JSON-массив.
-
-## PostgreSQL
-
-Запустите PostgreSQL, например в Docker:
+После запуска приложение доступно по адресу `http://localhost`. Проверить состояние контейнеров можно командой:
 
 ```bash
-docker run --name film-react-nest-postgres \
-  -e POSTGRES_USER=prac \
-  -e POSTGRES_PASSWORD=prac \
-  -e POSTGRES_DB=prac \
-  -p 5432:5432 \
-  -d postgres:16-alpine
+docker compose ps
 ```
 
-Создайте таблицы и загрузите тестовые данные:
+SQL-заготовки находятся в `backend/test`: `prac.init.sql`, `prac.films.sql` и `prac.schedules.sql`. Они выполняются автоматически при первом создании Docker volume базы данных.
 
-```bash
-cd backend
-psql -h localhost -U prac -d prac -f test/prac.init.sql
-psql -h localhost -U prac -d prac -f test/prac.films.sql
-psql -h localhost -U prac -d prac -f test/prac.shedules.sql
-```
+## Переменные окружения
 
-Для PostgreSQL установите в `.env` значение `DATABASE_DRIVER=postgres`. Можно передать полный PostgreSQL URI в `DATABASE_URL` либо использовать `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` и `DATABASE_NAME`.
+Корневой `.env.example` содержит все параметры Docker Compose:
 
-## Backend
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` — создание PostgreSQL;
+- `DATABASE_DRIVER` — используемый драйвер (`postgres` или `mongodb`);
+- `DATABASE_URL`, `DATABASE_HOST`, `DATABASE_PORT` — адрес базы данных;
+- `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME` — подключение backend к PostgreSQL;
+- `PORT` — внутренний порт backend;
+- `LOGGER` — формат логов: `dev`, `json` или `tskv`;
+- `HTTP_PORT` — внешний HTTP-порт frontend.
+
+Примеры переменных для отдельного локального запуска также находятся в `backend/.env.example` и `frontend/.env.example`.
+
+## Локальная разработка
+
+Backend:
 
 ```bash
 cd backend
@@ -66,18 +58,7 @@ cp .env.example .env
 npm run start:dev
 ```
 
-Переменные в `backend/.env`:
-
-- `DATABASE_DRIVER` — `mongodb` или `postgres`;
-- `DATABASE_URL` — адрес MongoDB, PostgreSQL URI или имя хоста PostgreSQL;
-- `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME` — параметры PostgreSQL, если не используется URI;
-- `PORT` — HTTP-порт backend.
-
-По умолчанию API доступен по адресу `http://localhost:3000/api/afisha`.
-
-## Frontend
-
-Во втором терминале:
+Frontend во втором терминале:
 
 ```bash
 cd frontend
@@ -86,27 +67,20 @@ cp .env.example .env
 npm run dev
 ```
 
-Переменные в `frontend/.env`:
+По умолчанию frontend доступен на `http://localhost:5173`, backend — на `http://localhost:3000/api/afisha`.
 
-- `VITE_API_URL` — базовый URL API;
-- `VITE_CDN_URL` — URL статических афиш.
-
-Frontend будет доступен по адресу `http://localhost:5173`.
-
-Если порт backend изменён, укажите тот же порт в `VITE_API_URL` и `VITE_CDN_URL`.
+Backend также поддерживает MongoDB. Для неё установите `DATABASE_DRIVER=mongodb` и укажите строку подключения в `DATABASE_URL`. Стартовые данные находятся в `backend/test/mongodb_initial_stub.json`.
 
 ## API
 
-- `GET /api/afisha/films`
-- `GET /api/afisha/films/:id/schedule`
-- `POST /api/afisha/order`
-- `GET /content/afisha/*`
+- `GET /api/afisha/films` — список фильмов;
+- `GET /api/afisha/films/:id/schedule` — расписание фильма;
+- `POST /api/afisha/order` — бронирование билетов;
+- `GET /content/afisha/*` — изображения афиши.
 
 Спецификация находится в `film.yml`, коллекция Postman — в `film.postman.json`.
 
-## Проверка
-
-Backend:
+## Проверка проекта
 
 ```bash
 cd backend
@@ -114,12 +88,10 @@ npm run lint
 npm run build
 npm test -- --runInBand
 npm run test:e2e -- --runInBand
-```
 
-Frontend:
-
-```bash
-cd frontend
+cd ../frontend
 npm run lint
 npm run build
 ```
+
+При каждом push в `main` GitHub Actions собирает frontend и backend и публикует образы в GitHub Container Registry. Для проверки до слияния тот же workflow запускается в ветке `review-2`.

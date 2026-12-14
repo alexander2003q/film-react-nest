@@ -8,6 +8,7 @@ export const configProvider = {
 
 export interface AppConfig {
   port: number;
+  logger: LoggerType;
   database: AppConfigDatabase;
 }
 
@@ -22,6 +23,7 @@ export interface AppConfigDatabase {
 }
 
 export type DatabaseDriver = 'mongodb' | 'postgres';
+export type LoggerType = 'dev' | 'json' | 'tskv';
 
 export function createAppConfig(configService: ConfigService): AppConfig {
   const port = Number(configService.get<string>('PORT', '3000'));
@@ -53,6 +55,7 @@ export function createAppConfig(configService: ConfigService): AppConfig {
 
   return {
     port,
+    logger: parseLoggerType(configService.get<string>('LOGGER', 'dev')),
     database: {
       driver,
       url,
@@ -63,6 +66,14 @@ export function createAppConfig(configService: ConfigService): AppConfig {
       name: configService.get<string>('DATABASE_NAME', 'prac'),
     },
   };
+}
+
+export function parseLoggerType(value: string): LoggerType {
+  if (value !== 'dev' && value !== 'json' && value !== 'tskv') {
+    throw new Error('LOGGER must be either "dev", "json" or "tskv"');
+  }
+
+  return value;
 }
 
 export function parseDatabaseDriver(value: string): DatabaseDriver {
