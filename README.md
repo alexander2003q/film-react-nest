@@ -31,6 +31,8 @@ docker compose up -d --build
 docker compose ps
 ```
 
+Для первоначальной настройки Ubuntu-сервера и деплоя ветки `review-2` используется идемпотентный установщик `deploy/setup-server.sh`. Он устанавливает Docker, создаёт swap для сборки, формирует закрытый `.env` и запускает все сервисы.
+
 SQL-заготовки находятся в `backend/test`: `prac.init.sql`, `prac.films.sql` и `prac.schedules.sql`. Они выполняются автоматически при первом создании Docker volume базы данных.
 
 ## Переменные окружения
